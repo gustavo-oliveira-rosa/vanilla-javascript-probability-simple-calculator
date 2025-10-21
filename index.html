@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Probabilidade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .simulator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .simulator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .controls {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        select, input, button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+        
+        button {
+            background-color: #ff6b6b;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .probability-bar {
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .probability-fill {
+            height: 100%;
+            background-color: #ffd93d;
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .history {
+            margin-top: 30px;
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        
+        .history-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+        
+        .dice {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .dice-face {
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .coin {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .coin-face {
+            width: 100px;
+            height: 100px;
+            background-color: #ffd93d;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulador de Probabilidade</h1>
+            <p class="subtitle">Explore conceitos de probabilidade através de simulações interativas</p>
+        </header>
+        
+        <div class="simulator-container">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="experimentType">Tipo de Experimento:</label>
+                    <select id="experimentType">
+                        <option value="dice">Lançamento de Dado</option>
+                        <option value="coin">Lançamento de Moeda</option>
+                        <option value="custom">Probabilidade Personalizada</option>
+                    </select>
+                </div>
+                
+                <div class="control-group" id="customProbabilityGroup" style="display: none;">
+                    <label for="successProbability">Probabilidade de Sucesso (%):</label>
+                    <input type="number" id="successProbability" min="0" max="100" value="50">
+                </div>
+                
+                <div class="control-group">
+                    <label for="numTrials">Número de Tentativas:</label>
+                    <input type="number" id="numTrials" min="1" max="10000" value="100">
+                </div>
+                
+                <button id="runSimulation">Executar Simulação</button>
+                <button id="resetSimulation">Reiniciar</button>
+            </div>
+            
+            <div class="results">
+                <h2>Resultados</h2>
+                
+                <div id="diceVisual" class="dice">
+                    <div class="dice-face">1</div>
+                </div>
+                
+                <div id="coinVisual" class="coin" style="display: none;">
+                    <div class="coin-face">Cara</div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-title">Probabilidade Teórica</div>
+                    <div id="theoreticalProb">50%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" id="theoreticalBar" style="width: 50%">50%</div>
+                    </div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-title">Probabilidade Experimental</div>
+                    <div id="experimentalProb">0%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" id="experimentalBar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Sucessos</div>
+                        <div class="stat-value" id="successCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total de Tentativas</div>
+                        <div class="stat-value" id="totalTrials">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history">
+            <h3 class="history-title">Histórico de Simulações</h3>
+            <div class="history-list" id="historyList">
+                <!-- Histórico será preenchido aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const experimentType = document.getElementById('experimentType');
+            const customProbabilityGroup = document.getElementById('customProbabilityGroup');
+            const successProbability = document.getElementById('successProbability');
+            const numTrials = document.getElementById('numTrials');
+            const runSimulation = document.getElementById('runSimulation');
+            const resetSimulation = document.getElementById('resetSimulation');
+            
+            const diceVisual = document.getElementById('diceVisual');
+            const coinVisual = document.getElementById('coinVisual');
+            
+            const theoreticalProb = document.getElementById('theoreticalProb');
+            const theoreticalBar = document.getElementById('theoreticalBar');
+            const experimentalProb = document.getElementById('experimentalProb');
+            const experimentalBar = document.getElementById('experimentalBar');
+            
+            const successCount = document.getElementById('successCount');
+            const totalTrials = document.getElementById('totalTrials');
+            const historyList = document.getElementById('historyList');
+            
+            // Variáveis de estado
+            let totalTrialsCount = 0;
+            let successTrialsCount = 0;
+            let simulationHistory = [];
+            
+            // Atualizar interface baseada no tipo de experimento
+            experimentType.addEventListener('change', function() {
+                const type = this.value;
+                
+                if (type === 'custom') {
+                    customProbabilityGroup.style.display = 'block';
+                    diceVisual.style.display = 'none';
+                    coinVisual.style.display = 'none';
+                    updateTheoreticalProbability();
+                } else if (type === 'dice') {
+                    customProbabilityGroup.style.display = 'none';
+                    diceVisual.style.display = 'flex';
+                    coinVisual.style.display = 'none';
+                    theoreticalProb.textContent = '16.67%';
+                    theoreticalBar.style.width = '16.67%';
+                    theoreticalBar.textContent = '16.67%';
+                } else if (type === 'coin') {
+                    customProbabilityGroup.style.display = 'none';
+                    diceVisual.style.display = 'none';
+                    coinVisual.style.display = 'flex';
+                    theoreticalProb.textContent = '50%';
+                    theoreticalBar.style.width = '50%';
+                    theoreticalBar.textContent = '50%';
+                }
+            });
+            
+            // Atualizar probabilidade teórica para experimento personalizado
+            successProbability.addEventListener('input', updateTheoreticalProbability);
+            
+            function updateTheoreticalProbability() {
+                const prob = parseFloat(successProbability.value) || 0;
+                theoreticalProb.textContent = `${prob}%`;
+                theoreticalBar.style.width = `${prob}%`;
+                theoreticalBar.textContent = `${prob}%`;
+            }
+            
+            // Executar simulação
+            runSimulation.addEventListener('click', function() {
+                const type = experimentType.value;
+                const trials = parseInt(numTrials.value) || 100;
+                let successProbabilityValue;
+                
+                if (type === 'custom') {
+                    successProbabilityValue = parseFloat(successProbability.value) / 100;
+                } else if (type === 'dice') {
+                    successProbabilityValue = 1/6; // Probabilidade de obter um número específico
+                } else if (type === 'coin') {
+                    successProbabilityValue = 0.5; // Probabilidade de cara ou coroa
+                }
+                
+                // Executar as tentativas
+                let successes = 0;
+                
+                for (let i = 0; i < trials; i++) {
+                    const randomValue = Math.random();
+                    if (randomValue < successProbabilityValue) {
+                        successes++;
+                    }
+                }
+                
+                // Atualizar estatísticas
+                totalTrialsCount += trials;
+                successTrialsCount += successes;
+                
+                const experimentalProbability = (successTrialsCount / totalTrialsCount) * 100;
+                
+                // Atualizar interface
+                successCount.textContent = successTrialsCount;
+                totalTrials.textContent = totalTrialsCount;
+                experimentalProb.textContent = `${experimentalProbability.toFixed(2)}%`;
+                experimentalBar.style.width = `${experimentalProbability}%`;
+                experimentalBar.textContent = `${experimentalProbability.toFixed(2)}%`;
+                
+                // Adicionar ao histórico
+                const historyEntry = {
+                    type: type,
+                    trials: trials,
+                    successes: successes,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                simulationHistory.unshift(historyEntry);
+                updateHistoryList();
+                
+                // Animar resultados
+                if (type === 'dice') {
+                    animateDice(successes, trials);
+                } else if (type === 'coin') {
+                    animateCoin(successes, trials);
+                }
+            });
+            
+            // Reiniciar simulação
+            resetSimulation.addEventListener('click', function() {
+                totalTrialsCount = 0;
+                successTrialsCount = 0;
+                simulationHistory = [];
+                
+                successCount.textContent = '0';
+                totalTrials.textContent = '0';
+                experimentalProb.textContent = '0%';
+                experimentalBar.style.width = '0%';
+                experimentalBar.textContent = '0%';
+                
+                updateHistoryList();
+            });
+            
+            // Atualizar lista de histórico
+            function updateHistoryList() {
+                historyList.innerHTML = '';
+                
+                simulationHistory.forEach(entry => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    let typeText = '';
+                    if (entry.type === 'dice') {
+                        typeText = 'Dado';
+                    } else if (entry.type === 'coin') {
+                        typeText = 'Moeda';
+                    } else {
+                        typeText = 'Personalizado';
+                    }
+                    
+                    historyItem.textContent = 
+                        `${entry.timestamp} - ${typeText}: ${entry.successes}/${entry.trials} sucessos`;
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // Animar dado
+            function animateDice(successes, trials) {
+                const diceFace = diceVisual.querySelector('.dice-face');
+                let rolls = 0;
+                const maxRolls = 10;
+                const rollInterval = 100;
+                
+                const rollAnimation = setInterval(() => {
+                    const randomValue = Math.floor(Math.random() * 6) + 1;
+                    diceFace.textContent = randomValue;
+                    rolls++;
+                    
+                    if (rolls >= maxRolls) {
+                        clearInterval(rollAnimation);
+                        // Mostrar o resultado médio
+                        const avgResult = Math.round((successes / trials) * 6);
+                        diceFace.textContent = avgResult || 1;
+                    }
+                }, rollInterval);
+            }
+            
+            // Animar moeda
+            function animateCoin(successes, trials) {
+                const coinFace = coinVisual.querySelector('.coin-face');
+                let flips = 0;
+                const maxFlips = 10;
+                const flipInterval = 150;
+                
+                const flipAnimation = setInterval(() => {
+                    coinFace.textContent = Math.random() < 0.5 ? 'Cara' : 'Coroa';
+                    flips++;
+                    
+                    if (flips >= maxFlips) {
+                        clearInterval(flipAnimation);
+                        // Mostrar o resultado mais frequente
+                        const result = (successes / trials) > 0.5 ? 'Cara' : 'Coroa';
+                        coinFace.textContent = result;
+                    }
+                }, flipInterval);
+            }
+        });
+    </script>
+</body>
+</html>
